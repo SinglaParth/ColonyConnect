@@ -209,6 +209,32 @@ cd frontend
 npm run build
 ```
 
+## Render deployment
+
+The repository includes a [`render.yaml`](render.yaml) Blueprint for the
+PostgreSQL database, Spring Boot web service, and Vite static site. In Render,
+create a new Blueprint from this repository and provide these prompted values:
+
+- `JWT_SECRET`: a long, randomly generated secret (never commit it).
+- `CORS_ALLOWED_ORIGINS`: the deployed frontend URL, such as
+  `https://colonyconnect-frontend.onrender.com`.
+- `VITE_API_URL`: the deployed backend URL, such as
+  `https://colonyconnect-backend.onrender.com`.
+
+The Blueprint maps the managed database connection, username, and password to
+the existing `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` variables. Render's
+database connection string is converted to the JDBC URL by the backend start
+command. Render supplies `PORT`; the backend uses it automatically.
+
+The exact service commands are:
+
+```text
+Backend build:  ./mvnw clean package -DskipTests
+Backend start:  sh -c 'java -jar target/colonyconnect-0.0.1-SNAPSHOT.jar --spring.datasource.url=jdbc:${DB_URL}'
+Frontend build: npm ci && npm run build
+Frontend publish directory: dist
+```
+
 ## API overview
 
 The backend exposes REST resources under:
